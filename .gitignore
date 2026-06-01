@@ -1,0 +1,9 @@
+.env
+/__pycache__/
+.vscode/
+venv/
+.venv/
+.devcontainer
+piper
+ur_PK-fasih-medium-model.onnx
+ur_PK-fasih-medium-model.onnx.json
