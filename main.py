@@ -38,6 +38,15 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# Add this CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 session_store: dict[str, dict[str, Any]] = {}
 session_lock = Lock()
 
