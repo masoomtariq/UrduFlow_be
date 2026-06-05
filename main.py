@@ -17,6 +17,7 @@ from groq import Groq
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
 
 load_dotenv()
