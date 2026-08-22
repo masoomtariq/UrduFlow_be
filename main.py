@@ -198,7 +198,7 @@ def _generate_response(session_id: str) -> str:
         )
 
     llm = ChatGroq(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         temperature=0.7,
         api_key=api_key,
     )
