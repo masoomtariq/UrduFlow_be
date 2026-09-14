@@ -173,18 +173,30 @@ def _build_history(session: dict[str, Any]) -> list[Any]:
     return history
 
 
-def _transcribe_audio(audio_bytes: bytes, file_name: str) -> str:
+def _transcribe_audio(
+    audio_bytes: bytes,
+    file_name: str,
+    content_type: str | None,
+) -> str:
     api_key = _require_groq_api_key()
+
     groq_client = Groq(api_key=api_key)
+
     transcription = groq_client.audio.transcriptions.create(
-        file=(file_name, audio_bytes),
+        file=(file_name, audio_bytes, content_type),
         model="whisper-large-v3-turbo",
         language="ur",
         temperature=0.0,
     )
+
     text = transcription.text.strip()
+
     if not text:
-        raise HTTPException(status_code=502, detail="Transcription completed without text output.")
+        raise HTTPException(
+            status_code=502,
+            detail="Transcription completed without text output.",
+        )
+
     return text
 
 
@@ -285,12 +297,26 @@ def root() -> dict[str, Any]:
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
+SUPPORTED_AUDIO_TYPES = {
+    "audio/webm",
+    "audio/ogg",
+    "audio/mp4",
+    "audio/wav",
+    "audio/mpeg",
+    "audio/x-m4a",
+    "audio/m4a",
+}
 
 @app.post("/transcribe", response_model=TranscribeResponse)
 async def transcribe(
     session_id: str = Query(..., min_length=1),
     audio: UploadFile = File(...),
 ) -> TranscribeResponse:
+    if audio.content_type not in SUPPORTED_AUDIO_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported audio format: {audio.content_type}"
+        )
     audio_bytes = await audio.read()
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="Audio file is empty.")
@@ -298,7 +324,8 @@ async def transcribe(
     transcription = await run_in_threadpool(
         _transcribe_audio,
         audio_bytes,
-        audio.filename or "audio.wav",
+        audio.filename or "audio.webm",
+        audio.content_type,
     )
     turn_index = _append_transcription(session_id, transcription, audio.filename)
     return TranscribeResponse(session_id=session_id, transcription=transcription, turn_index=turn_index)
