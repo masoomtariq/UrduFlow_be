@@ -1,0 +1,45 @@
+name: Sync to Hugging Face Space
+
+on:
+  push:
+    branches:
+      - main # Change this if your default branch is different
+
+jobs:
+  sync-to-hub:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Checkout the GitHub repository into a dedicated folder
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v3
+        with:
+          path: github_repo
+
+      # 2. Clone the Hugging Face Space into a separate folder
+      - name: Clone Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git clone https://masoomtariq:${HF_TOKEN}@huggingface.co/spaces/masoomtariq/UrduFlow hf_space
+
+      # 3. Sync the contents exactly to the root
+      - name: Sync files (Excluding README.md)
+        run: |
+          # The trailing slash on github_repo/ ensures we only copy the contents, not the folder itself
+          rsync -av --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='README.md' \
+            github_repo/ hf_space/
+
+      # 4. Commit and push the root changes back to Hugging Face
+      - name: Push to Hugging Face
+        run: |
+          cd hf_space
+          git config user.name "GitHub Action Sync"
+          git config user.email "actions@github.com"
+          git add .
+          
+          # Only commit and push if there are actual changes
+          git commit -m "Automated sync from GitHub" || echo "No changes to commit"
+          git push

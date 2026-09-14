@@ -545,7 +545,7 @@ wheels = [
 ]
 
 [[package]]
-name = "urduflow-be"
+name = "urduflow"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
@@ -565,7 +565,7 @@ requires-dist = [
     { name = "langchain-core", specifier = ">=1.4.0" },
     { name = "langchain-groq", specifier = ">=1.1.2" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
-    { name = "python-multipart", specifier = ">=0.0.30" },
+    { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "uvicorn", specifier = ">=0.48.0" },
 ]
 
