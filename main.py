@@ -210,7 +210,7 @@ def _generate_response(session_id: str) -> str:
         )
 
     llm = ChatGroq(
-        model="gpt-oss-120b",
+        model="openai/gpt-oss-120b",
         temperature=0.7,
         api_key=api_key,
     )
